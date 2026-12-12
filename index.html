@@ -89,17 +89,23 @@
         </article>
       </div>
     </section>
-    <section class="section" id="deploy">
-  <h2>How it's deployed</h2>
-  <p>This site is built with HTML, CSS and JavaScript, then published through a simple cloud workflow:</p>
-  <ul>
-    <li><strong>Code:</strong> I write it in VS Code and track changes with Git.</li>
-    <li><strong>Hosting:</strong> I push to GitHub, and GitHub Pages publishes the site automatically.</li>
-    <li><strong>Backend:</strong> CryptoVault uses Supabase for sign-in and data.</li>
-    <li><strong>Update cycle:</strong> edit, commit, push, then the live site updates in a minute or two.</li>
- <li><strong>Monitoring:</strong> A Lambda function checks this site every 5 minutes and saves the results. <a href="status.html">See the live status</a>.</li>
-  </ul>
-</section>
+    <section class="section deployment" id="deploy" aria-labelledby="deploy-title">
+      <div class="section-heading">
+        <p class="eyebrow">BEHIND THE SCENES</p>
+        <span class="section-index">03 / DEPLOYMENT</span>
+      </div>
+      <div class="deployment-heading">
+        <h2 id="deploy-title">How it's deployed</h2>
+        <p>This site is built with HTML, CSS and JavaScript, then published through a simple cloud workflow.</p>
+      </div>
+      <ul class="deployment-list">
+        <li><strong>Code</strong><span>I write it in VS Code and track changes with Git.</span></li>
+        <li><strong>Hosting</strong><span>I push to GitHub, and GitHub Pages publishes the site automatically.</span></li>
+        <li><strong>Backend</strong><span>CryptoVault uses Supabase for sign-in and data.</span></li>
+        <li><strong>Update cycle</strong><span>Edit, commit, push, then the live site updates in a minute or two.</span></li>
+        <li><strong>Monitoring</strong><span>A Lambda function checks this site every 5 minutes and saves the results. <a href="status.html">See the live status</a>.</span></li>
+      </ul>
+    </section>
 
     <section class="contact" id="contact">
       <div><p class="eyebrow">SAY HELLO</p><h2>Have a project<br>in mind?</h2></div>
