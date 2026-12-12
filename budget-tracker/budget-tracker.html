@@ -23,12 +23,26 @@
       <article class="summary-card expense-card"><div class="card-topline"><span class="summary-icon" aria-hidden="true">↘</span><span class="summary-label">Total expenses</span></div><strong id="expense-total">₦0</strong><span class="card-caption">Money going out</span></article>
       <article class="summary-card balance"><div class="card-topline"><span class="summary-icon" aria-hidden="true">₦</span><span class="summary-label">Money left</span></div><strong id="balance-total">₦0</strong><span class="card-caption">Income after expenses</span></article>
     </section>
+    <section class="budget-plan panel" aria-labelledby="budget-plan-title">
+      <div class="budget-plan-info">
+        <p class="eyebrow">SPENDING PLAN</p>
+        <h2 id="budget-plan-title">Monthly expense limit</h2>
+        <p id="budget-status" class="budget-status" aria-live="polite">Set a limit to track your spending this month.</p>
+        <div id="budget-meter" class="budget-meter" role="progressbar" aria-label="Monthly expense limit used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span id="budget-meter-fill"></span></div>
+      </div>
+      <form id="budget-goal-form" class="budget-goal-form">
+        <label for="budget-goal">Spending limit in naira</label>
+        <div class="amount-field"><span aria-hidden="true">₦</span><input id="budget-goal" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 100000"></div>
+        <button class="goal-button" type="submit">Save monthly limit</button>
+        <span class="goal-hint">Leave blank or enter 0 to remove this month’s limit.</span>
+      </form>
+    </section>
     <div class="workspace">
       <section class="entry-section panel"><div class="panel-heading"><span class="panel-number">01</span><div><p class="eyebrow">NEW TRANSACTION</p><h2>Add an item</h2></div></div><p class="panel-intro">Keep your monthly picture up to date by adding income or an expense.</p>
-        <form id="budget-form"><label for="description">What is it for?</label><input id="description" type="text" placeholder="e.g. Salary or Transport" autocomplete="off" required><label for="amount">Amount in naira</label><div class="amount-field"><span aria-hidden="true">₦</span><input id="amount" type="number" min="1" step="1" placeholder="e.g. 5000" inputmode="numeric" required></div><label for="type">Income or expense?</label><select id="type"><option value="income">Income</option><option value="expense">Expense</option></select><button class="submit-button" type="submit">Add to budget <span aria-hidden="true">↗</span></button></form>
+        <form id="budget-form"><label for="description">What is it for?</label><input id="description" type="text" maxlength="100" placeholder="e.g. Salary or Transport" autocomplete="off" required><label for="amount">Amount in naira</label><div class="amount-field"><span aria-hidden="true">₦</span><input id="amount" type="number" min="1" step="1" placeholder="e.g. 5000" inputmode="numeric" required></div><label for="type">Income or expense?</label><select id="type"><option value="income">Income</option><option value="expense">Expense</option></select><label for="category">Category</label><select id="category"></select><button class="submit-button" type="submit">Add to budget <span aria-hidden="true">↗</span></button></form>
         <p class="form-note"><span aria-hidden="true">✳</span> A little clarity goes a long way.</p>
       </section>
-      <section class="entries-section panel"><div class="panel-heading"><span class="panel-number">02</span><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Your items</h2></div></div><p class="panel-intro">Your income and expenses, all in one place.</p><p class="storage-note"><span aria-hidden="true">✓</span> Saved on this device</p><ul id="entry-list"><li class="empty-message">Your income and expenses will appear here.</li></ul></section>
+      <section class="entries-section panel"><div class="panel-heading entries-heading"><div class="panel-title"><span class="panel-number">02</span><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Your items</h2></div></div><button id="export-entries" class="export-button" type="button">Export month CSV</button></div><p class="panel-intro">Your income and expenses, all in one place.</p><p class="storage-note"><span aria-hidden="true">✓</span> Saved on this device</p><div class="entry-filters"><label class="visually-hidden" for="entry-search">Search items</label><input id="entry-search" type="search" placeholder="Search items"><label class="visually-hidden" for="type-filter">Filter by transaction type</label><select id="type-filter"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expenses</option></select><label class="visually-hidden" for="category-filter">Filter by category</label><select id="category-filter"><option value="all">All categories</option></select></div><p id="filter-status" class="filter-status" aria-live="polite"></p><ul id="entry-list"><li class="empty-message">Your income and expenses will appear here.</li></ul></section>
     </div>
     <footer><span>© 2026 AISOSA</span><span>Spend thoughtfully. <b>✳</b></span></footer>
   </main>
