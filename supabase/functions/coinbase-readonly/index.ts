@@ -47,16 +47,25 @@ function base64Encode(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-function base64Decode(value: string): Uint8Array {
-  return Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
+function base64Decode(value: string): ArrayBuffer {
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return bytes.buffer;
 }
 
-function encryptionKeyBytes(): Uint8Array {
+function encryptionKeyBytes(): ArrayBuffer {
   const value = Deno.env.get("COINBASE_ENCRYPTION_KEY");
   if (!value || !/^[a-fA-F0-9]{64}$/.test(value)) {
     throw new RequestError("The Coinbase credential encryption key is not configured.", 503);
   }
-  return Uint8Array.from(value.match(/.{2}/g) || [], (byte) => Number.parseInt(byte, 16));
+  const bytes = new Uint8Array(32);
+  for (let index = 0; index < bytes.length; index += 1) {
+    bytes[index] = Number.parseInt(value.slice(index * 2, index * 2 + 2), 16);
+  }
+  return bytes.buffer;
 }
 
 async function encryptSecret(secret: string): Promise<{ ciphertext: string; iv: string }> {
