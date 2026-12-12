@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site status</title>
+<style>
+  :root {
+    --bg: #eef2f1;
+    --card: #ffffff;
+    --ink: #1b2430;
+    --muted: #5d6b79;
+    --line: #d5dddc;
+    --up: #1f9d62;
+    --down: #d6453d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11181f;
+      --card: #1a232d;
+      --ink: #e8eef2;
+      --muted: #9aa8b5;
+      --line: #2c3946;
+      --up: #3fcf8e;
+      --down: #ff6b61;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 48px 20px;
+  }
+  main { width: 100%; max-width: 560px; }
+  h1 { font-size: 1.1rem; font-weight: 600; margin: 0 0 28px; color: var(--muted); }
+  .summary {
+    display: flex; align-items: center; gap: 16px;
+    font-size: 1.9rem; font-weight: 700; line-height: 1.2;
+    margin-bottom: 28px;
+  }
+  .pulse {
+    flex: none; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--muted);
+  }
+  .pulse.up { background: var(--up); animation: pulse 2.4s ease-out infinite; }
+  .pulse.down { background: var(--down); }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--up) 55%, transparent); }
+    70%  { box-shadow: 0 0 0 14px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pulse.up { animation: none; } }
+  ul { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; }
+  li + li { border-top: 1px solid var(--line); }
+  .name { font-weight: 600; }
+  .when { color: var(--muted); font-size: 0.85rem; }
+  .badge { font-weight: 700; font-size: 0.95rem; text-align: right; }
+  .badge.up { color: var(--up); }
+  .badge.down { color: var(--down); }
+  footer { margin-top: 20px; color: var(--muted); font-size: 0.85rem; }
+  button {
+    margin-top: 16px; font: inherit; font-size: 0.9rem; cursor: pointer;
+    color: var(--ink); background: transparent;
+    border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px;
+  }
+  button:focus-visible { outline: 2px solid var(--up); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Aisosa's portfolio status</h1>
+
+  <div class="summary" aria-live="polite">
+    <span class="pulse" id="pulse"></span>
+    <span id="summary">Checking…</span>
+  </div>
+
+  <ul id="list"></ul>
+
+  <footer id="footer">Checked automatically every 5 minutes with AWS Lambda.</footer>
+  <button id="refresh" type="button">Refresh now</button>
+</main>
+
+<script>
+  var API_URL = "https://7j4fb5n4svlgp3i2ksizineyki0shmac.lambda-url.eu-north-1.on.aws/";
+
+  function ago(iso) {
+    var mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (mins < 1) return "checked just now";
+    if (mins === 1) return "checked 1 minute ago";
+    if (mins < 60) return "checked " + mins + " minutes ago";
+    var hrs = Math.round(mins / 60);
+    return "checked " + hrs + (hrs === 1 ? " hour ago" : " hours ago");
+  }
+
+  function render(sites) {
+    var list = document.getElementById("list");
+    list.innerHTML = "";
+    var allUp = true;
+    sites.forEach(function (s) {
+      var up = s.status === "UP";
+      if (!up) allUp = false;
+      var li = document.createElement("li");
+      var left = document.createElement("div");
+      var name = document.createElement("div");
+      name.className = "name";
+      name.textContent = s.name;
+      var when = document.createElement("div");
+      when.className = "when";
+      when.textContent = ago(s.time);
+      left.appendChild(name);
+      left.appendChild(when);
+      var badge = document.createElement("div");
+      badge.className = "badge " + (up ? "up" : "down");
+      badge.textContent = up ? "Up" : "Down";
+      li.appendChild(left);
+      li.appendChild(badge);
+      list.appendChild(li);
+    });
+    var pulse = document.getElementById("pulse");
+    pulse.className = "pulse " + (allUp ? "up" : "down");
+    document.getElementById("summary").textContent =
+      allUp ? "Everything is running" : "Something is down";
+  }
+
+  function showError() {
+    document.getElementById("pulse").className = "pulse";
+    document.getElementById("summary").textContent = "Could not load the status";
+    document.getElementById("list").innerHTML = "";
+  }
+
+  function load() {
+    fetch(API_URL)
+      .then(function (r) { return r.json(); })
+      .then(render)
+      .catch(showError);
+  }
+
+  document.getElementById("refresh").addEventListener("click", load);
+  load();
+  setInterval(load, 60000);
+</script>
+</body>
+</html>
