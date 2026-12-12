@@ -1,151 +1,608 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Site status</title>
-<style>
-  :root {
-    --bg: #eef2f1;
-    --card: #ffffff;
-    --ink: #1b2430;
-    --muted: #5d6b79;
-    --line: #d5dddc;
-    --up: #1f9d62;
-    --down: #d6453d;
-  }
-  @media (prefers-color-scheme: dark) {
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a1d">
+  <meta name="description" content="Live operational status for the Aisosa portfolio's GitHub Pages and CloudFront routes.">
+  <title>Portfolio Operations — Aisosa</title>
+  <style>
     :root {
-      --bg: #11181f;
-      --card: #1a232d;
-      --ink: #e8eef2;
-      --muted: #9aa8b5;
-      --line: #2c3946;
-      --up: #3fcf8e;
-      --down: #ff6b61;
+      color-scheme: dark;
+      --background: #111a1d;
+      --panel: #1a2629;
+      --panel-raised: #202e30;
+      --line: #334346;
+      --text: #eef4ed;
+      --muted: #a2b1ad;
+      --green: #94dfa9;
+      --green-dark: #4a9b69;
+      --amber: #f0b76c;
+      --red: #ff847b;
+      --sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
     }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-    line-height: 1.5;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    padding: 48px 20px;
-  }
-  main { width: 100%; max-width: 560px; }
-  h1 { font-size: 1.1rem; font-weight: 600; margin: 0 0 28px; color: var(--muted); }
-  .summary {
-    display: flex; align-items: center; gap: 16px;
-    font-size: 1.9rem; font-weight: 700; line-height: 1.2;
-    margin-bottom: 28px;
-  }
-  .pulse {
-    flex: none; width: 22px; height: 22px; border-radius: 50%;
-    background: var(--muted);
-  }
-  .pulse.up { background: var(--up); animation: pulse 2.4s ease-out infinite; }
-  .pulse.down { background: var(--down); }
-  @keyframes pulse {
-    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--up) 55%, transparent); }
-    70%  { box-shadow: 0 0 0 14px transparent; }
-    100% { box-shadow: 0 0 0 0 transparent; }
-  }
-  @media (prefers-reduced-motion: reduce) { .pulse.up { animation: none; } }
-  ul { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
-  li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; }
-  li + li { border-top: 1px solid var(--line); }
-  .name { font-weight: 600; }
-  .when { color: var(--muted); font-size: 0.85rem; }
-  .badge { font-weight: 700; font-size: 0.95rem; text-align: right; }
-  .badge.up { color: var(--up); }
-  .badge.down { color: var(--down); }
-  footer { margin-top: 20px; color: var(--muted); font-size: 0.85rem; }
-  button {
-    margin-top: 16px; font: inherit; font-size: 0.9rem; cursor: pointer;
-    color: var(--ink); background: transparent;
-    border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px;
-  }
-  button:focus-visible { outline: 2px solid var(--up); outline-offset: 2px; }
-</style>
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 24px 36px;
+      background:
+        radial-gradient(ellipse at 82% 9%, #2d4d4129, transparent 30rem),
+        radial-gradient(ellipse at 3% 55%, #3b54341c, transparent 28rem),
+        var(--background);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    button, a { font: inherit; }
+    a { color: inherit; }
+    .status-shell { width: min(100%, 1120px); margin: 0 auto; }
+
+    .topbar {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .back-link {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: .75rem;
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--green); }
+    .monitor-label, .eyebrow, .section-kicker {
+      margin: 0;
+      color: var(--green);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+    }
+    .monitor-label { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); }
+    .live-dot, .summary-pulse {
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 16px #94dfa966;
+    }
+    .live-dot { width: 7px; height: 7px; }
+
+    .hero {
+      min-height: 330px;
+      display: grid;
+      grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+      align-items: center;
+      gap: 26px;
+      padding: 34px 0 30px;
+    }
+
+    .hero-copy { position: relative; z-index: 1; }
+    h1 {
+      margin: 14px 0 13px;
+      font-family: var(--serif);
+      font-size: clamp(3.2rem, 7vw, 5.8rem);
+      font-weight: 500;
+      letter-spacing: -.075em;
+      line-height: .96;
+    }
+    h1 em { color: var(--green); font-weight: 500; }
+    .hero-description {
+      max-width: 440px;
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.8;
+    }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 21px; }
+    .hero-tag {
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      color: #c3cfca;
+      font-size: .62rem;
+    }
+    .hero-tag b { color: var(--green); font-size: .75rem; }
+
+    .factory-scene {
+      min-width: 0;
+      position: relative;
+      padding: 9px 0 0;
+    }
+    .factory-scene svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .factory-caption {
+      position: absolute;
+      right: 3%;
+      bottom: 1%;
+      color: #9bab9f;
+      font-size: .53rem;
+      letter-spacing: .15em;
+    }
+    .flow-dash { animation: flow 3s linear infinite; }
+    .machine-light { animation: glow 2.2s ease-in-out infinite alternate; }
+    @keyframes flow { to { stroke-dashoffset: -28; } }
+    @keyframes glow { to { opacity: .4; } }
+
+    .overall-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      margin: 2px 0 24px;
+      padding: 20px 22px;
+      border: 1px solid #47634f;
+      border-radius: 7px;
+      background: linear-gradient(110deg, #1d3129, #1a292a 70%);
+      box-shadow: 0 18px 45px #00000019;
+    }
+    .summary-main { min-width: 0; display: flex; align-items: center; gap: 16px; }
+    .summary-pulse {
+      width: 15px;
+      height: 15px;
+      box-shadow: 0 0 0 7px #94dfa91a, 0 0 20px #94dfa966;
+    }
+    .summary-pulse.down { background: var(--red); box-shadow: 0 0 0 7px #ff847b1a, 0 0 20px #ff847b66; }
+    .summary-pulse.loading { background: var(--amber); box-shadow: 0 0 0 7px #f0b76c1a, 0 0 20px #f0b76c66; }
+    .summary-copy { min-width: 0; }
+    .summary-kicker { margin: 0 0 3px; color: var(--green); font-size: .57rem; font-weight: 700; letter-spacing: .14em; }
+    .summary-copy h2 { margin: 0; font-family: var(--serif); font-size: clamp(1.35rem, 3vw, 1.8rem); font-weight: 500; letter-spacing: -.03em; }
+    .summary-detail { margin: 4px 0 0; color: var(--muted); font-size: .68rem; }
+
+    .refresh-button {
+      min-height: 42px;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 14px;
+      border: 1px solid #54725a;
+      border-radius: 4px;
+      background: #294235;
+      color: #e6f3e7;
+      font-size: .69rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+    .refresh-button:hover:not(:disabled) { border-color: var(--green); background: #31523e; }
+    .refresh-button:disabled { cursor: wait; opacity: .75; }
+    .refresh-icon { font-size: 1rem; line-height: 1; }
+    .refresh-button:disabled .refresh-icon { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+    .flow-panel {
+      margin-bottom: 28px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #172226;
+    }
+    .flow-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .flow-heading h2, .services-heading h2 { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 500; }
+    .flow-heading span { color: var(--muted); font-size: .6rem; }
+    .flow-lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .flow-lane {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 12px 10px;
+      border: 1px solid #2b3a3b;
+      border-radius: 4px;
+      background: #1b292b;
+    }
+    .flow-node { color: #e7ede6; font-size: .68rem; font-weight: 600; white-space: nowrap; }
+    .flow-node small { display: block; margin-top: 2px; color: var(--muted); font-size: .54rem; font-weight: 400; }
+    .flow-arrow { color: var(--green); font-size: .9rem; }
+    .flow-node.source { color: var(--amber); }
+
+    .services-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+    .services-heading h2 { margin-top: 5px; font-size: 1.7rem; }
+    .service-count { color: var(--muted); font-size: .65rem; }
+    .service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin: 0; padding: 0; list-style: none; }
+    .service-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+      box-shadow: 0 14px 36px #00000014;
+    }
+    .service-art {
+      height: 172px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: radial-gradient(ellipse at center, #2d463b, #1c292b 72%);
+    }
+    .service-art::before, .service-art::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 70px;
+      border: 1px solid #8fc19c20;
+      border-radius: 50%;
+      transform: rotate(-15deg);
+    }
+    .service-art::after { width: 280px; height: 95px; transform: rotate(16deg); }
+    .github-art { background: radial-gradient(ellipse at 50% 65%, #31513d, #1c292b 70%); }
+    .cloudfront-art { background: radial-gradient(ellipse at 50% 65%, #51432d, #1c292b 70%); }
+
+    .browser-machine {
+      width: min(61%, 240px);
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+      border: 1px solid #91b095;
+      border-radius: 7px;
+      background: #eaf0e8;
+      box-shadow: 0 13px 28px #00000035;
+      transform: rotate(-3deg);
+    }
+    .browser-bar { height: 20px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid #d5dfd3; background: #f5f7f3; }
+    .browser-bar i { width: 5px; height: 5px; border-radius: 50%; background: #a7b5a2; }
+    .browser-address { width: 43%; height: 7px; margin: auto; border-radius: 5px; background: #e3e9e1; }
+    .browser-screen { min-height: 86px; display: flex; align-items: center; gap: 11px; padding: 14px; }
+    .page-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 5px; background: #d6e5d4; color: #456a4d; font-family: var(--serif); font-weight: 700; }
+    .page-lines { flex: 1; display: grid; gap: 6px; }
+    .page-lines i { height: 4px; border-radius: 4px; background: #c7d4c5; }
+    .page-lines i:nth-child(2) { width: 75%; }
+    .page-lines i:nth-child(3) { width: 48%; }
+    .publish-stamp {
+      width: 36px;
+      height: 36px;
+      position: absolute;
+      z-index: 2;
+      right: 15%;
+      bottom: 28px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #182623;
+      border-radius: 50%;
+      background: var(--green);
+      color: #173323;
+      font-size: 1rem;
+      font-weight: 800;
+      box-shadow: 0 0 0 5px #94dfa91c;
+    }
+
+    .edge-globe { width: 138px; height: 118px; position: relative; z-index: 1; }
+    .edge-globe svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .edge-globe .edge-node { animation: node-pulse 2.6s ease-in-out infinite; }
+    .edge-globe .edge-node:nth-of-type(2) { animation-delay: .45s; }
+    .edge-globe .edge-node:nth-of-type(3) { animation-delay: .9s; }
+    @keyframes node-pulse { 50% { opacity: .45; } }
+    .edge-caption { position: absolute; z-index: 1; bottom: 18px; color: #e4c792; font-size: .52rem; letter-spacing: .2em; }
+
+    .service-body { padding: 17px 19px 18px; }
+    .service-title-row { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+    .service-kind { margin: 0 0 4px; color: var(--muted); font-size: .55rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .service-name { margin: 0; font-family: var(--serif); font-size: 1.35rem; font-weight: 500; letter-spacing: -.025em; }
+    .service-badge { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #3d7050; border-radius: 30px; background: #20382b; color: var(--green); font-size: .59rem; font-weight: 700; }
+    .service-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .service-card[data-state="down"] .service-badge { border-color: #784743; background: #3a2828; color: var(--red); }
+    .service-card[data-state="unknown"] .service-badge { border-color: #6b5839; background: #352f24; color: var(--amber); }
+    .service-note { min-height: 38px; margin: 10px 0 13px; color: var(--muted); font-size: .69rem; line-height: 1.65; }
+    .service-meta { display: flex; justify-content: space-between; gap: 10px; padding-top: 11px; border-top: 1px solid var(--line); color: #95a49f; font-size: .58rem; }
+    .service-meta span:last-child { text-align: right; }
+
+    .error-card { grid-column: 1 / -1; padding: 20px; border: 1px dashed #6b5839; border-radius: 6px; color: var(--amber); font-size: .78rem; }
+    .page-footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 24px; padding-top: 15px; border-top: 1px solid var(--line); color: #82928d; font-size: .59rem; }
+    .page-footer a { color: var(--muted); text-underline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      body { padding: 20px 20px 30px; }
+      .hero { min-height: unset; grid-template-columns: 1fr; gap: 3px; padding: 45px 0 24px; }
+      .hero-copy { max-width: 620px; }
+      h1 { font-size: clamp(3.6rem, 12vw, 5.2rem); }
+      .factory-scene { width: min(100%, 590px); margin: 0 auto; }
+      .factory-caption { right: 5%; bottom: 2%; }
+    }
+    @media (max-width: 540px) {
+      body { padding: 15px 15px 25px; }
+      .topbar { align-items: flex-start; }
+      .monitor-label { padding-top: 13px; font-size: .5rem; }
+      .hero { padding-top: 34px; }
+      h1 { font-size: clamp(3.25rem, 14vw, 4.5rem); }
+      .hero-description { font-size: .82rem; }
+      .overall-card { align-items: flex-start; flex-direction: column; padding: 17px; }
+      .refresh-button { width: 100%; justify-content: center; }
+      .flow-panel { padding: 15px 12px; }
+      .flow-heading { align-items: flex-start; flex-direction: column; gap: 3px; }
+      .flow-lanes { grid-template-columns: 1fr; }
+      .flow-lane { justify-content: flex-start; padding: 12px; }
+      .services-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .service-grid { grid-template-columns: 1fr; gap: 12px; }
+      .service-art { height: 158px; }
+      .page-footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-<main>
-  <h1>Aisosa's portfolio status</h1>
+  <main class="status-shell">
+    <header class="topbar">
+      <a class="back-link" href="https://oshodinaisosa2-jpg.github.io/aisosa-web/"><span aria-hidden="true">←</span> Portfolio home</a>
+      <p class="monitor-label"><span class="live-dot" aria-hidden="true"></span> AWS LAMBDA MONITOR</p>
+    </header>
 
-  <div class="summary" aria-live="polite">
-    <span class="pulse" id="pulse"></span>
-    <span id="summary">Checking…</span>
-  </div>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">AISOSA · SITE OPERATIONS</p>
+        <h1 id="page-title">Cloud<br><em>factory.</em></h1>
+        <p class="hero-description">A live view of the services moving this portfolio from source code to the people visiting it.</p>
+        <div class="hero-tags">
+          <span class="hero-tag"><b aria-hidden="true">◉</b> 2 monitored routes</span>
+          <span class="hero-tag"><b aria-hidden="true">↻</b> Auto-check every 5 min</span>
+        </div>
+      </div>
 
-  <ul id="list"></ul>
+      <div class="factory-scene" role="img" aria-label="Illustration of a running factory and cloud delivery line">
+        <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="factoryBody" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#31473a"/>
+              <stop offset="1" stop-color="#20302c"/>
+            </linearGradient>
+            <linearGradient id="cloudFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#293b34"/>
+              <stop offset="1" stop-color="#1b2928"/>
+            </linearGradient>
+          </defs>
+          <path d="M37 252h528" stroke="#607367" stroke-linecap="round" stroke-width="3"/>
+          <path d="M43 260h516" stroke="#33453d" stroke-dasharray="3 12" stroke-linecap="round" stroke-width="2"/>
+          <path d="M105 241V144l77-46v44l79-46v145z" fill="url(#factoryBody)" stroke="#76927a" stroke-width="2"/>
+          <path d="M105 144l77-46v44l79-46" fill="none" stroke="#91b195" stroke-linejoin="round" stroke-width="3"/>
+          <path d="M137 241v-49h38v49m30 0v-48h39v48" fill="#192522" stroke="#78947a" stroke-width="2"/>
+          <path d="M128 158h20v19h-20zm45-27h20v19h-20zm44-26h20v19h-20z" fill="#e1ae6d" opacity=".8"/>
+          <path d="M221 87V48h22v52m-22-40h22" fill="#263832" stroke="#8fa990" stroke-width="2"/>
+          <path d="M236 44c-9-9 7-14-1-23m11 23c-7-8 8-12 1-19" fill="none" stroke="#9eaaa0" stroke-linecap="round" stroke-width="3" opacity=".7"/>
+          <path d="M273 126h92c13 0 20-8 20-19V70h45" fill="none" stroke="#719a7c" stroke-linecap="round" stroke-width="4"/>
+          <path class="flow-dash" d="M274 126h91c13 0 20-8 20-19V70h45" fill="none" stroke="#b1e6af" stroke-dasharray="5 13" stroke-linecap="round" stroke-width="3"/>
+          <rect x="393" y="46" width="133" height="56" rx="14" fill="url(#cloudFill)" stroke="#648271" stroke-width="2"/>
+          <path d="M413 76h22m8 0h22m8 0h22" stroke="#8aa98d" stroke-linecap="round" stroke-width="3"/>
+          <circle class="machine-light" cx="500" cy="62" r="5" fill="#9ce4ae"/>
+          <rect x="319" y="207" width="42" height="34" rx="4" fill="#c08d54" stroke="#e4ba83" stroke-width="2"/>
+          <path d="M340 208v32m-20-17h41" stroke="#f0c995" stroke-width="2"/>
+          <rect x="419" y="207" width="42" height="34" rx="4" fill="#7fa17e" stroke="#b1d0a6" stroke-width="2"/>
+          <path d="M440 208v32m-20-17h41" stroke="#c6dfbd" stroke-width="2"/>
+          <circle cx="329" cy="253" r="6" fill="#16201f" stroke="#7d9180" stroke-width="2"/>
+          <circle cx="351" cy="253" r="6" fill="#16201f" stroke="#7d9180" stroke-width="2"/>
+          <circle cx="429" cy="253" r="6" fill="#16201f" stroke="#7d9180" stroke-width="2"/>
+          <circle cx="451" cy="253" r="6" fill="#16201f" stroke="#7d9180" stroke-width="2"/>
+          <path d="M291 252h277" stroke="#8fa790" stroke-width="3"/>
+          <path d="M299 252l10-7m8 7 10-7m8 7 10-7m8 7 10-7m8 7 10-7m8 7 10-7m8 7 10-7m8 7 10-7m8 7 10-7m8 7 10-7m8 7 10-7m8 7 10-7m8 7 10-7" stroke="#c5a06e" stroke-linecap="round" stroke-width="2"/>
+          <circle cx="284" cy="126" r="5" fill="#a2dfa9"/>
+          <circle cx="430" cy="70" r="4" fill="#f1bc72"/>
+        </svg>
+        <span class="factory-caption">SOURCE · BUILD · DELIVER</span>
+      </div>
+    </section>
 
-  <footer id="footer">Checked automatically every 5 minutes with AWS Lambda.</footer>
-  <button id="refresh" type="button">Refresh now</button>
-</main>
+    <section class="overall-card" aria-live="polite" aria-atomic="true">
+      <div class="summary-main">
+        <span class="summary-pulse loading" id="pulse" aria-hidden="true"></span>
+        <div class="summary-copy">
+          <p class="summary-kicker" id="summary-kicker">SYSTEM CHECK IN PROGRESS</p>
+          <h2 id="summary">Warming up the line…</h2>
+          <p class="summary-detail" id="summary-detail">Waiting for the latest monitor signal.</p>
+        </div>
+      </div>
+      <button id="refresh" class="refresh-button" type="button"><span class="refresh-icon" aria-hidden="true">↻</span><span id="refresh-label">Refresh status</span></button>
+    </section>
 
-<script>
-  var API_URL = "https://7j4fb5n4svlgp3i2ksizineyki0shmac.lambda-url.eu-north-1.on.aws/";
+    <section class="flow-panel" aria-labelledby="flow-title">
+      <div class="flow-heading">
+        <h2 id="flow-title">Two routes out to the web</h2>
+        <span>Independent hosting paths, checked by one monitor</span>
+      </div>
+      <div class="flow-lanes">
+        <div class="flow-lane">
+          <span class="flow-node source">GitHub<small>main branch</small></span><span class="flow-arrow" aria-hidden="true">→</span>
+          <span class="flow-node">GitHub Pages<small>portfolio site</small></span><span class="flow-arrow" aria-hidden="true">→</span>
+          <span class="flow-node">Visitors</span>
+        </div>
+        <div class="flow-lane">
+          <span class="flow-node source">GitHub Actions<small>automatic upload</small></span><span class="flow-arrow" aria-hidden="true">→</span>
+          <span class="flow-node">Amazon S3<small>site files</small></span><span class="flow-arrow" aria-hidden="true">→</span>
+          <span class="flow-node">CloudFront<small>edge delivery</small></span>
+        </div>
+      </div>
+    </section>
 
-  function ago(iso) {
-    var mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-    if (mins < 1) return "checked just now";
-    if (mins === 1) return "checked 1 minute ago";
-    if (mins < 60) return "checked " + mins + " minutes ago";
-    var hrs = Math.round(mins / 60);
-    return "checked " + hrs + (hrs === 1 ? " hour ago" : " hours ago");
-  }
+    <section aria-labelledby="services-title">
+      <div class="services-heading">
+        <div><p class="section-kicker">LIVE PRODUCTION FLOOR</p><h2 id="services-title">Monitored stations</h2></div>
+        <span class="service-count" id="service-count">Connecting to monitor…</span>
+      </div>
+      <ul class="service-grid" id="list" aria-label="Monitored services"></ul>
+    </section>
 
-  function render(sites) {
-    var list = document.getElementById("list");
-    list.innerHTML = "";
-    var allUp = true;
-    sites.forEach(function (s) {
-      var up = s.status === "UP";
-      if (!up) allUp = false;
-      var li = document.createElement("li");
-      var left = document.createElement("div");
-      var name = document.createElement("div");
-      name.className = "name";
-      name.textContent = s.name;
-      var when = document.createElement("div");
-      when.className = "when";
-      when.textContent = ago(s.time);
-      left.appendChild(name);
-      left.appendChild(when);
-      var badge = document.createElement("div");
-      badge.className = "badge " + (up ? "up" : "down");
-      badge.textContent = up ? "Up" : "Down";
-      li.appendChild(left);
-      li.appendChild(badge);
-      list.appendChild(li);
-    });
-    var pulse = document.getElementById("pulse");
-    pulse.className = "pulse " + (allUp ? "up" : "down");
-    document.getElementById("summary").textContent =
-      allUp ? "Everything is running" : "Something is down";
-  }
+    <footer class="page-footer">
+      <span id="footer" role="status">Checks run automatically with AWS Lambda.</span>
+      <a href="https://oshodinaisosa2-jpg.github.io/aisosa-web/">Back to Aisosa's portfolio</a>
+    </footer>
+  </main>
 
-  function showError() {
-    document.getElementById("pulse").className = "pulse";
-    document.getElementById("summary").textContent = "Could not load the status";
-    document.getElementById("list").innerHTML = "";
-  }
+  <template id="github-art">
+    <div class="service-art github-art" aria-hidden="true">
+      <div class="browser-machine">
+        <div class="browser-bar"><i></i><i></i><i></i><span class="browser-address"></span></div>
+        <div class="browser-screen"><span class="page-mark">A.</span><span class="page-lines"><i></i><i></i><i></i></span></div>
+      </div>
+      <span class="publish-stamp">✓</span>
+    </div>
+  </template>
 
-  function load() {
-    fetch(API_URL)
-      .then(function (r) { return r.json(); })
-      .then(render)
-      .catch(showError);
-  }
+  <template id="cloudfront-art">
+    <div class="service-art cloudfront-art" aria-hidden="true">
+      <div class="edge-globe">
+        <svg viewBox="0 0 150 125" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="75" cy="62" r="39" fill="#26342f" stroke="#c2a876" stroke-width="2"/>
+          <path d="M36 62h78M75 23c12 11 18 24 18 39S87 90 75 101M75 23C63 34 57 47 57 62s6 28 18 39M46 43h58M46 81h58" fill="none" stroke="#97865f" stroke-linecap="round" stroke-width="1.5"/>
+          <path d="M12 62h20m-7-7 7 7-7 7m101-7h20m-7-7 7 7-7 7" fill="none" stroke="#e6c27c" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+          <circle class="edge-node" cx="75" cy="23" r="5" fill="#f4c778"/>
+          <circle class="edge-node" cx="111" cy="82" r="5" fill="#f4c778"/>
+          <circle class="edge-node" cx="42" cy="83" r="5" fill="#f4c778"/>
+          <circle cx="75" cy="62" r="5" fill="#f3e3bd"/>
+        </svg>
+      </div>
+      <span class="edge-caption">GLOBAL EDGE NETWORK</span>
+    </div>
+  </template>
 
-  document.getElementById("refresh").addEventListener("click", load);
-  load();
-  setInterval(load, 60000);
-</script>
+  <script>
+    var API_URL = "https://7j4fb5n4svlgp3i2ksizineyki0shmac.lambda-url.eu-north-1.on.aws/";
+    var loading = false;
+    var serviceNotes = {
+      "github pages": "Publishes the portfolio directly from the GitHub repository.",
+      "cloudfront": "Delivers the site from AWS edge locations after the S3 upload."
+    };
+
+    function ago(value) {
+      var time = new Date(value).getTime();
+      if (!Number.isFinite(time)) return "time unavailable";
+      var minutes = Math.max(0, Math.floor((Date.now() - time) / 60000));
+      if (minutes < 1) return "just now";
+      if (minutes === 1) return "1 minute ago";
+      if (minutes < 60) return minutes + " minutes ago";
+      var hours = Math.floor(minutes / 60);
+      if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago");
+      var days = Math.floor(hours / 24);
+      return days + (days === 1 ? " day ago" : " days ago");
+    }
+
+    function makeServiceCard(service) {
+      var isCloudFront = service.name.toLowerCase().indexOf("cloudfront") !== -1;
+      var key = isCloudFront ? "cloudfront" : "github pages";
+      var isUp = service.status === "UP";
+      var state = isUp ? "up" : service.status === "DOWN" ? "down" : "unknown";
+      var card = document.createElement("li");
+      card.className = "service-card";
+      card.dataset.state = state;
+
+      var illustration = document.getElementById(isCloudFront ? "cloudfront-art" : "github-art");
+      card.appendChild(illustration.content.cloneNode(true));
+
+      var body = document.createElement("div");
+      body.className = "service-body";
+      var titleRow = document.createElement("div");
+      titleRow.className = "service-title-row";
+      var identity = document.createElement("div");
+      var kind = document.createElement("p");
+      kind.className = "service-kind";
+      kind.textContent = isCloudFront ? "AWS · CONTENT DELIVERY" : "STATIC SITE · PUBLISHING";
+      var name = document.createElement("h3");
+      name.className = "service-name";
+      name.textContent = service.name;
+      identity.append(kind, name);
+
+      var badge = document.createElement("span");
+      badge.className = "service-badge";
+      badge.textContent = isUp ? "Operational" : service.status === "DOWN" ? "Offline" : "No signal";
+      titleRow.append(identity, badge);
+
+      var note = document.createElement("p");
+      note.className = "service-note";
+      note.textContent = serviceNotes[key] || "This service is included in the live portfolio check.";
+
+      var meta = document.createElement("div");
+      meta.className = "service-meta";
+      var checkLabel = document.createElement("span");
+      checkLabel.textContent = "Last heartbeat ·";
+      var checkTime = document.createElement("span");
+      checkTime.textContent = ago(service.time);
+      meta.append(checkLabel, checkTime);
+
+      body.append(titleRow, note, meta);
+      card.appendChild(body);
+      return card;
+    }
+
+    function render(sites) {
+      if (!Array.isArray(sites) || sites.length === 0) throw new Error("The monitor returned no service checks.");
+
+      var list = document.getElementById("list");
+      list.replaceChildren.apply(list, sites.map(makeServiceCard));
+      var upCount = sites.filter(function (service) { return service.status === "UP"; }).length;
+      var allUp = upCount === sites.length;
+      document.getElementById("pulse").className = "summary-pulse " + (allUp ? "" : "down");
+      document.getElementById("summary-kicker").textContent = allUp ? "ALL STATIONS GREEN" : "ATTENTION REQUIRED";
+      document.getElementById("summary").textContent = allUp ? "The factory is running." : "A station needs attention.";
+      document.getElementById("summary-detail").textContent = upCount + " of " + sites.length + " monitored services are operational.";
+      document.getElementById("service-count").textContent = upCount + " / " + sites.length + " stations operational";
+
+      var newestTime = sites.map(function (service) { return new Date(service.time).getTime(); })
+        .filter(Number.isFinite)
+        .sort(function (a, b) { return b - a; })[0];
+      document.getElementById("footer").textContent = newestTime
+        ? "Last monitor heartbeat: " + ago(newestTime) + " · Automatic checks every 5 minutes."
+        : "Status returned without a check time · Automatic checks every 5 minutes.";
+    }
+
+    function showError() {
+      document.getElementById("pulse").className = "summary-pulse down";
+      document.getElementById("summary-kicker").textContent = "MONITOR CONNECTION LOST";
+      document.getElementById("summary").textContent = "Status signal unavailable.";
+      document.getElementById("summary-detail").textContent = "The monitoring service did not return current data. Try refreshing.";
+      document.getElementById("service-count").textContent = "Waiting for a fresh heartbeat";
+      var errorCard = document.createElement("li");
+      errorCard.className = "error-card";
+      errorCard.textContent = "Unable to retrieve live service checks right now.";
+      document.getElementById("list").replaceChildren(errorCard);
+      document.getElementById("footer").textContent = "The monitor will retry automatically in one minute.";
+    }
+
+    function load() {
+      if (loading) return;
+      loading = true;
+      var button = document.getElementById("refresh");
+      button.disabled = true;
+      document.getElementById("refresh-label").textContent = "Checking line…";
+
+      fetch(API_URL, { cache: "no-store" })
+        .then(function (response) {
+          if (!response.ok) throw new Error("The status service returned " + response.status + ".");
+          return response.json();
+        })
+        .then(render)
+        .catch(showError)
+        .then(function () {
+          loading = false;
+          button.disabled = false;
+          document.getElementById("refresh-label").textContent = "Refresh status";
+        });
+    }
+
+    document.getElementById("refresh").addEventListener("click", load);
+    load();
+    window.setInterval(load, 60000);
+  </script>
 </body>
 </html>
