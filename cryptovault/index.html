@@ -38,6 +38,7 @@
       <p class="nav-label">WALLET</p>
       <nav class="navigation" aria-label="Main navigation">
         <a class="nav-item active" href="#overview">▦ <span>Overview</span></a>
+        <a class="nav-item" href="#coinbase">₿ <span>Coinbase</span></a>
         <a class="nav-item" href="#assets">◈ <span>My assets</span></a>
         <a class="nav-item" href="#activity">↔ <span>Activity</span></a>
       </nav>
@@ -47,6 +48,48 @@
     <main class="dashboard" id="overview">
       <header class="page-header"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>Wallet overview</h1><p class="muted">Welcome back, <span id="user-email"></span></p></div><div class="account-pill"><span class="status-dot"></span> Account active</div></header>
       <section class="demo-banner" aria-label="Demo wallet notice"><span class="demo-badge">DEMO MODE</span><p>All balances, prices, and activity are simulated and saved in this browser. No real crypto is bought, sold, or sent.</p></section>
+
+      <section id="coinbase" class="content-section coinbase-section" aria-labelledby="coinbase-title">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">YOUR EXCHANGE</p>
+            <h2 id="coinbase-title">Coinbase account</h2>
+            <p class="muted">View real Coinbase balances and recent trade fills. CryptoVault cannot trade or transfer funds.</p>
+          </div>
+          <span class="coinbase-readonly">READ-ONLY</span>
+        </div>
+        <div class="coinbase-notice">
+          <strong>Keep your account safe.</strong> Create a Coinbase Advanced Trade API key with View-only permission. Never enter a seed phrase or enable trading or transfers for this key.
+        </div>
+        <form id="coinbase-connect-form" class="coinbase-connect-form">
+          <label for="coinbase-key-id">Coinbase API key name</label>
+          <input id="coinbase-key-id" type="text" maxlength="256" autocomplete="off" placeholder="organizations/.../apiKeys/..." required>
+          <label for="coinbase-private-key">API private key</label>
+          <input id="coinbase-private-key" type="password" maxlength="8192" autocomplete="new-password" spellcheck="false" placeholder="Paste as one line; use \n between PEM lines" required>
+          <p class="coinbase-form-note">The key is sent to your secure server connection, encrypted before storage, and never saved in this browser.</p>
+          <button id="coinbase-connect-button" class="primary" type="submit">Connect read-only account</button>
+        </form>
+        <div id="coinbase-connection-controls" class="coinbase-connection-controls" hidden>
+          <p id="coinbase-connection-status" class="coinbase-connection-status" role="status" aria-live="polite"></p>
+          <div class="coinbase-actions">
+            <button id="coinbase-refresh" class="export-button" type="button">Refresh account data</button>
+            <button id="coinbase-disconnect" class="cancel-button" type="button">Disconnect Coinbase</button>
+          </div>
+        </div>
+        <p id="coinbase-message" class="coinbase-message" role="status" aria-live="polite"></p>
+        <div id="coinbase-data" class="coinbase-data" hidden>
+          <section class="coinbase-data-panel" aria-labelledby="coinbase-balances-title">
+            <div class="section-header"><div><p class="eyebrow">ACCOUNT HOLDINGS</p><h3 id="coinbase-balances-title">Balances</h3></div></div>
+            <p class="coinbase-data-note">Balances are shown in each asset's native currency; no estimated USD value is applied.</p>
+            <ul id="coinbase-account-list" class="coinbase-account-list"></ul>
+          </section>
+          <section class="coinbase-data-panel" aria-labelledby="coinbase-fills-title">
+            <div class="section-header"><div><p class="eyebrow">RECENT ACTIVITY</p><h3 id="coinbase-fills-title">Trade fills</h3></div></div>
+            <p class="coinbase-data-note">Up to 100 recent trade fills. Deposits, withdrawals, and transfers are not included.</p>
+            <div id="coinbase-fill-list" class="coinbase-fill-list"></div>
+          </section>
+        </div>
+      </section>
 
       <section class="portfolio-card" aria-label="Portfolio value">
         <div class="portfolio-glow" aria-hidden="true"></div>

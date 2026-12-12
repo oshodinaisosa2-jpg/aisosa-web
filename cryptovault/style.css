@@ -14,3 +14,36 @@
 @media(max-width:720px){.auth-layout{min-height:calc(100vh - 76px);grid-template-columns:1fr;gap:20px;padding:30px 0}.auth-intro{min-height:unset;padding:15px 0}.auth-intro h1{font-size:clamp(2.8rem,12vw,4.2rem)}.auth-orbit{width:160px;height:130px;right:4%;bottom:-10px}.auth-orbit span,.auth-orbit i,.auth-orbit b{width:33px;height:33px;font-size:15px}.auth-panel{max-width:470px;margin:auto}.sidebar{position:static;width:100%;padding:14px 17px;border-right:0;border-bottom:1px solid var(--line)}.sidebar .brand{margin:0 0 12px}.nav-label{display:none}.navigation{flex-direction:row;gap:5px}.nav-item{min-height:37px;flex:1;justify-content:center;gap:6px;padding:0 5px;font-size:10px}.sidebar-bottom{margin-top:11px;padding-top:10px}.dashboard{width:100%;margin:0;padding:22px 17px 17px}.page-header{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:13px}.page-header h1{font-size:26px}.stat-grid{gap:8px}.stat-card{padding:12px}.table-head{display:none}.asset-row{grid-template-columns:minmax(0,1fr) auto;gap:3px 9px;padding:11px}.asset-name{grid-row:span 2}.asset-price{grid-column:2;grid-row:1}.asset-value{grid-column:2;grid-row:2}.quantity{grid-column:2;grid-row:1;color:transparent;font-size:0}.quantity::after{content:'Quantity';color:#92988e;font-size:8px}.section-header{align-items:flex-start}.dashboard-footer{flex-direction:column;gap:4px}}
 @media(max-width:470px){.auth-screen{padding:20px 16px}.auth-layout{padding:25px 0}.auth-intro{padding-right:95px}.auth-intro>p:last-of-type{font-size:11px}.auth-orbit{right:-17%;transform:scale(.72) rotate(-24deg)}.auth-panel{padding:24px 20px}.demo-banner{align-items:flex-start;flex-direction:column;gap:6px}.portfolio-card{padding:19px 17px 15px}.hero-value{font-size:31px}.portfolio-emblem{width:41px;height:41px;font-size:22px}.action-button{min-width:0;flex:1}.stat-grid{grid-template-columns:1fr}.stat-card{display:grid;grid-template-columns:31px 1fr auto;align-items:center;gap:0 9px;padding:10px 12px}.stat-icon{grid-row:span 2}.stat-label{grid-column:2;grid-row:1;margin:0}.stat-card h2{grid-column:3;grid-row:1 / span 2;font-size:16px}.stat-foot{grid-column:2;grid-row:2;margin:0}.section-header h2{font-size:15px}.activity-row{gap:8px;padding:10px}.activity-description strong,.activity-amount{font-size:9px}.activity-description span{font-size:7px}.activity-amount small{font-size:7px}.export-button{padding:6px 7px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+.coinbase-section{scroll-margin-top:24px}
+.coinbase-section :focus-visible{outline:3px solid #789078;outline-offset:3px}
+.coinbase-readonly{flex-shrink:0;padding:7px 10px;border:1px solid #dce5d9;border-radius:20px;background:#edf1e9;color:var(--green);font-size:9px;font-weight:800;letter-spacing:1px}
+.coinbase-notice{margin:14px 0;padding:12px 14px;border:1px solid #dce5d9;border-radius:4px;background:#edf1e9;color:#586352;font-size:10px;line-height:1.7}
+.coinbase-notice strong{color:var(--green-deep)}
+.coinbase-connect-form{max-width:560px;display:grid;gap:8px;margin:14px 0;padding:18px;border:1px solid var(--line);border-radius:5px;background:#fff}
+.coinbase-connect-form label{margin:0 0 -3px;color:#4c534b;font-size:11px;font-weight:700}
+.coinbase-connect-form input{width:100%;min-height:43px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;outline:none;background:white;color:var(--ink);font-size:12px}
+.coinbase-connect-form input:focus{border-color:#819682;box-shadow:0 0 0 3px #41634d16}
+.coinbase-form-note,.coinbase-data-note{margin:1px 0 5px;color:var(--muted);font-size:10px;line-height:1.65}
+.coinbase-connect-form .primary{min-height:44px}
+.coinbase-connection-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0}
+.coinbase-connection-status{margin:0;color:var(--green);font-size:11px;line-height:1.6}
+.coinbase-actions{display:flex;flex-wrap:wrap;gap:8px}
+.coinbase-actions .export-button,.coinbase-actions .cancel-button{min-height:38px;padding:0 12px}
+.coinbase-message{min-height:15px;margin:8px 0;color:var(--muted);font-size:10px;line-height:1.6}
+.coinbase-message.error{color:var(--red)}
+.coinbase-data{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px;margin-top:12px}
+.coinbase-data-panel{min-width:0;padding:16px;border:1px solid var(--line);border-radius:5px;background:#fff}
+.coinbase-data-panel .section-header{margin-bottom:9px}
+.coinbase-data-panel h3{margin:0;font:700 15px var(--serif);letter-spacing:-.3px}
+.coinbase-data-note{margin-bottom:10px}
+.coinbase-account-list,.coinbase-fill-list{margin:0;padding:0;list-style:none}
+.coinbase-account-row,.coinbase-fill-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #edf0e9}
+.coinbase-account-name,.coinbase-fill-details{display:flex;min-width:0;flex-direction:column;gap:3px}
+.coinbase-account-name strong,.coinbase-fill-details strong{font-size:10px}
+.coinbase-account-name span,.coinbase-fill-details span{color:var(--muted);font-size:9px;overflow-wrap:anywhere}
+.coinbase-account-balance{flex-shrink:0;text-align:right;font-size:10px;font-weight:700}
+.coinbase-account-balance small{display:block;color:var(--muted);font-size:8px;font-weight:400}
+.coinbase-empty{padding:14px 0;color:var(--muted);font-size:10px;text-align:center}
+@media(max-width:720px){.coinbase-data{grid-template-columns:1fr}}
+@media(max-width:470px){.coinbase-connection-controls{align-items:flex-start;flex-direction:column}.coinbase-actions{width:100%}.coinbase-actions button{flex:1}.coinbase-data-panel{padding:13px}}

@@ -49,6 +49,18 @@ const transactionHint = document.getElementById("transaction-hint");
 const transactionError = document.getElementById("transaction-error");
 const confirmTransaction = document.getElementById("confirm-transaction");
 const walletMessage = document.getElementById("wallet-message");
+const coinbaseConnectForm = document.getElementById("coinbase-connect-form");
+const coinbaseKeyIdInput = document.getElementById("coinbase-key-id");
+const coinbasePrivateKeyInput = document.getElementById("coinbase-private-key");
+const coinbaseConnectButton = document.getElementById("coinbase-connect-button");
+const coinbaseConnectionControls = document.getElementById("coinbase-connection-controls");
+const coinbaseConnectionStatus = document.getElementById("coinbase-connection-status");
+const coinbaseMessage = document.getElementById("coinbase-message");
+const coinbaseData = document.getElementById("coinbase-data");
+const coinbaseAccountList = document.getElementById("coinbase-account-list");
+const coinbaseFillList = document.getElementById("coinbase-fill-list");
+const coinbaseRefreshButton = document.getElementById("coinbase-refresh");
+const coinbaseDisconnectButton = document.getElementById("coinbase-disconnect");
 
 let mode = "login";
 let busy = false;
@@ -58,6 +70,7 @@ let walletState = null;
 let actionMode = "buy";
 let walletLoadRequest = 0;
 let walletRefreshTimer = null;
+let coinbaseLoadRequest = 0;
 
 function setMode(nextMode) {
   mode = nextMode;
@@ -86,11 +99,13 @@ function setBusy(value) {
 function showDashboard(session, deferWalletLoad = false) {
   if (!session?.user) return showLogin();
   const email = session.user.email || "Account";
+  const userChanged = activeUserId !== session.user.id;
   const needsWalletLoad = activeUserId !== session.user.id || loadedUserId !== session.user.id;
-  if (activeUserId !== session.user.id) {
+  if (userChanged) {
     activeUserId = session.user.id;
     walletState = null;
     loadedUserId = null;
+    resetCoinbase();
   }
   userEmail.textContent = email;
   sidebarEmail.textContent = email;
@@ -105,15 +120,18 @@ function showDashboard(session, deferWalletLoad = false) {
     if (deferWalletLoad) setTimeout(() => refreshWallet(session.user.id), 0);
     else void refreshWallet(session.user.id);
   }
+  if (userChanged) void refreshCoinbase();
 }
 
 function showLogin() {
   walletLoadRequest += 1;
+  coinbaseLoadRequest += 1;
   if (walletRefreshTimer) clearInterval(walletRefreshTimer);
   walletRefreshTimer = null;
   activeUserId = null;
   loadedUserId = null;
   walletState = null;
+  resetCoinbase();
   walletView.hidden = true;
   authView.hidden = false;
   setBusy(false);
@@ -121,6 +139,191 @@ function showLogin() {
 
 function formatQuantity(amount, symbol) {
   return `${quantityFormat.format(Number(amount))} ${symbol}`;
+}
+
+function resetCoinbase() {
+  coinbaseLoadRequest += 1;
+  coinbaseConnectForm.reset();
+  coinbaseRefreshButton.disabled = false;
+  coinbaseDisconnectButton.disabled = false;
+  coinbaseConnectForm.hidden = false;
+  coinbaseConnectionControls.hidden = true;
+  coinbaseConnectionStatus.textContent = "";
+  coinbaseMessage.textContent = "";
+  coinbaseMessage.classList.remove("error");
+  coinbaseData.hidden = true;
+  coinbaseAccountList.replaceChildren();
+  coinbaseFillList.replaceChildren();
+}
+
+async function invokeCoinbase(action, credentials = {}) {
+  const { data, error } = await supabase.functions.invoke("coinbase-readonly", {
+    body: { action, ...credentials }
+  });
+  if (error) {
+    let detail = "";
+    if (error.context instanceof Response) {
+      const payload = await error.context.clone().json().catch(() => null);
+      if (typeof payload?.error === "string") detail = payload.error;
+    }
+    throw new Error(detail || error.message || "Coinbase request failed.");
+  }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+
+function formatCoinbaseNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number)
+    ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 8 }).format(number)
+    : String(value);
+}
+
+function renderCoinbaseSnapshot(snapshot) {
+  coinbaseConnectForm.hidden = true;
+  coinbaseConnectionControls.hidden = false;
+  coinbaseData.hidden = false;
+  coinbaseMessage.classList.remove("error");
+  const updatedAt = snapshot.updatedAt ? dateFormat.format(new Date(snapshot.updatedAt)) : "just now";
+  coinbaseConnectionStatus.textContent = `Connected read-only · Updated ${updatedAt}`;
+  coinbaseMessage.textContent = snapshot.activityWarning || "";
+  coinbaseAccountList.replaceChildren();
+  coinbaseFillList.replaceChildren();
+
+  if (!snapshot.accounts.length) {
+    const empty = document.createElement("li");
+    empty.className = "coinbase-empty";
+    empty.textContent = "No Coinbase accounts were returned.";
+    coinbaseAccountList.append(empty);
+  } else {
+    snapshot.accounts.forEach((account) => {
+      const row = document.createElement("li");
+      row.className = "coinbase-account-row";
+      const name = document.createElement("div");
+      name.className = "coinbase-account-name";
+      const currency = document.createElement("strong");
+      currency.textContent = account.currency;
+      const accountName = document.createElement("span");
+      accountName.textContent = account.name;
+      name.append(currency, accountName);
+
+      const balance = document.createElement("span");
+      balance.className = "coinbase-account-balance";
+      balance.textContent = `${formatCoinbaseNumber(account.availableBalance)} ${account.currency}`;
+      const hold = document.createElement("small");
+      hold.textContent = `On hold: ${formatCoinbaseNumber(account.holdBalance)} ${account.currency}`;
+      balance.append(hold);
+      row.append(name, balance);
+      coinbaseAccountList.append(row);
+    });
+  }
+
+  if (!snapshot.fills.length) {
+    const empty = document.createElement("p");
+    empty.className = "coinbase-empty";
+    empty.textContent = "No recent trade fills to show.";
+    coinbaseFillList.append(empty);
+    return;
+  }
+
+  snapshot.fills.forEach((fill) => {
+    const row = document.createElement("article");
+    row.className = "coinbase-fill-row";
+    const details = document.createElement("div");
+    details.className = "coinbase-fill-details";
+    const title = document.createElement("strong");
+    title.textContent = `${fill.side} · ${fill.productId}`;
+    const timestamp = new Date(fill.tradeTime);
+    const date = document.createElement("span");
+    date.textContent = `${Number.isNaN(timestamp.getTime()) ? "Date unavailable" : dateFormat.format(timestamp)} · ${fill.tradeType}`;
+    details.append(title, date);
+    const amount = document.createElement("span");
+    amount.className = "coinbase-account-balance";
+    amount.textContent = `${formatCoinbaseNumber(fill.size)} @ ${formatCoinbaseNumber(fill.price)}`;
+    const fee = document.createElement("small");
+    fee.textContent = `Fee: ${formatCoinbaseNumber(fill.commission)}`;
+    amount.append(fee);
+    row.append(details, amount);
+    coinbaseFillList.append(row);
+  });
+}
+
+async function refreshCoinbase() {
+  if (!supabase || !activeUserId) return;
+  const userId = activeUserId;
+  const requestNumber = ++coinbaseLoadRequest;
+  coinbaseRefreshButton.disabled = true;
+  coinbaseMessage.textContent = "Checking Coinbase connection…";
+  coinbaseMessage.classList.remove("error");
+
+  try {
+    const result = await invokeCoinbase("sync");
+    if (requestNumber !== coinbaseLoadRequest || userId !== activeUserId) return;
+    if (!result.connected) {
+      coinbaseConnectionControls.hidden = true;
+      coinbaseData.hidden = true;
+      coinbaseConnectForm.hidden = false;
+      coinbaseMessage.textContent = "No Coinbase account is connected.";
+      return;
+    }
+    renderCoinbaseSnapshot(result);
+  } catch (error) {
+    if (requestNumber !== coinbaseLoadRequest || userId !== activeUserId) return;
+    coinbaseMessage.textContent = error.message || "Could not load Coinbase account data.";
+    coinbaseMessage.classList.add("error");
+  } finally {
+    if (requestNumber === coinbaseLoadRequest) coinbaseRefreshButton.disabled = false;
+  }
+}
+
+async function connectCoinbase(event) {
+  event.preventDefault();
+  if (!activeUserId || !supabase) {
+    coinbaseMessage.textContent = "Sign in before connecting Coinbase.";
+    coinbaseMessage.classList.add("error");
+    return;
+  }
+
+  const userId = activeUserId;
+  const requestNumber = ++coinbaseLoadRequest;
+  coinbaseConnectButton.disabled = true;
+  coinbaseConnectButton.textContent = "Verifying read-only access…";
+  coinbaseMessage.textContent = "";
+  coinbaseMessage.classList.remove("error");
+
+  try {
+    const result = await invokeCoinbase("connect", {
+      apiKeyId: coinbaseKeyIdInput.value.trim(),
+      privateKey: coinbasePrivateKeyInput.value
+    });
+    if (requestNumber !== coinbaseLoadRequest || userId !== activeUserId) return;
+    renderCoinbaseSnapshot(result);
+  } catch (error) {
+    if (requestNumber !== coinbaseLoadRequest || userId !== activeUserId) return;
+    coinbaseMessage.textContent = error.message || "Could not connect Coinbase.";
+    coinbaseMessage.classList.add("error");
+  } finally {
+    coinbasePrivateKeyInput.value = "";
+    coinbaseConnectButton.disabled = false;
+    coinbaseConnectButton.textContent = "Connect read-only account";
+  }
+}
+
+async function disconnectCoinbase() {
+  if (!activeUserId || !supabase) return;
+  coinbaseDisconnectButton.disabled = true;
+  coinbaseMessage.textContent = "Removing encrypted Coinbase credentials…";
+  coinbaseMessage.classList.remove("error");
+  try {
+    await invokeCoinbase("disconnect");
+    resetCoinbase();
+    coinbaseMessage.textContent = "Disconnected and removed the saved key. Revoke the API key in Coinbase too if you no longer need it.";
+  } catch (error) {
+    coinbaseMessage.textContent = error.message || "Could not disconnect Coinbase.";
+    coinbaseMessage.classList.add("error");
+  } finally {
+    coinbaseDisconnectButton.disabled = false;
+  }
 }
 
 async function refreshWallet(userId) {
@@ -348,6 +551,9 @@ async function downloadActivity() {
 
 loginTab.addEventListener("click", () => setMode("login"));
 signupTab.addEventListener("click", () => setMode("signup"));
+coinbaseConnectForm.addEventListener("submit", (event) => void connectCoinbase(event));
+coinbaseRefreshButton.addEventListener("click", () => void refreshCoinbase());
+coinbaseDisconnectButton.addEventListener("click", () => void disconnectCoinbase());
 document.querySelectorAll("[data-action]").forEach((button) => button.addEventListener("click", () => openAction(button.dataset.action)));
 document.getElementById("close-dialog").addEventListener("click", () => transactionDialog.close());
 document.getElementById("cancel-transaction").addEventListener("click", () => transactionDialog.close());
