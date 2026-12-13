@@ -98,12 +98,18 @@ function displayFxRates(data) {
       unavailable.className = "fx-value";
       unavailable.textContent = "Unavailable";
       card.append(currency, unavailable);
+      const projectRate = document.querySelector(`#project-rate-${code}`);
+      if (projectRate) projectRate.textContent = "Unavailable";
       return card;
     }
 
+    const formattedRate = nairaRate.format(1 / nairaPerUnit);
+    const projectRate = document.querySelector(`#project-rate-${code}`);
+    if (projectRate) projectRate.textContent = formattedRate;
+
     const rate = document.createElement("strong");
     rate.className = "fx-value";
-    rate.textContent = nairaRate.format(1 / nairaPerUnit);
+    rate.textContent = formattedRate;
     const unit = document.createElement("span");
     unit.className = "fx-unit";
     unit.textContent = `for 1 ${code}`;
@@ -138,6 +144,10 @@ function showFxError() {
   message.className = "fx-error";
   message.textContent = "Live currency rates are temporarily unavailable. Please check back shortly.";
   fxRateList.replaceChildren(message);
+  ["USD", "GBP", "EUR"].forEach((code) => {
+    const projectRate = document.querySelector(`#project-rate-${code}`);
+    if (projectRate) projectRate.textContent = "Unavailable";
+  });
   fxUpdated.textContent = "Could not retrieve the latest provider rate time.";
   fxCountdown.textContent = "Rates unavailable";
   nextFxUpdate = 0;
