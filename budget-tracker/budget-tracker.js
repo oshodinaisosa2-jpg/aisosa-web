@@ -20,11 +20,44 @@ const budgetStatus = document.querySelector("#budget-status");
 const budgetMeter = document.querySelector("#budget-meter");
 const budgetMeterFill = document.querySelector("#budget-meter-fill");
 const exportButton = document.querySelector("#export-entries");
+const businessForm = document.querySelector("#business-form");
+const businessDescriptionInput = document.querySelector("#business-description");
+const businessAmountInput = document.querySelector("#business-amount");
+const businessTypeInput = document.querySelector("#business-type");
+const businessCategoryInput = document.querySelector("#business-category");
+const businessEntryList = document.querySelector("#business-entry-list");
+const businessIncomeTotal = document.querySelector("#business-income-total");
+const businessExpenseTotal = document.querySelector("#business-expense-total");
+const businessBalanceTotal = document.querySelector("#business-balance-total");
+const businessProfitTotal = document.querySelector("#business-profit-total");
+const businessSearchInput = document.querySelector("#business-search");
+const businessTypeFilter = document.querySelector("#business-type-filter");
+const businessCategoryFilter = document.querySelector("#business-category-filter");
+const businessFilterStatus = document.querySelector("#business-filter-status");
+const businessStorageStatus = document.querySelector("#business-storage-status");
+const businessStorageIcon = document.querySelector("#business-storage-icon");
+const personalWorkspace = document.querySelector("#personal-workspace");
+const businessWorkspace = document.querySelector("#business-overview");
+const personalNav = document.querySelector(".primary-nav[aria-label='Personal finance sections']");
+const businessNav = document.querySelector("#business-nav");
+const workspaceNavLabel = document.querySelector("#workspace-nav-label");
+const workspaceButtons = document.querySelectorAll("[data-workspace]");
+const workspaceEyebrow = document.querySelector("#workspace-eyebrow");
+const workspaceHeadingPrefix = document.querySelector("#workspace-heading-prefix");
+const workspaceIntro = document.querySelector("#workspace-intro");
+const workspaceBadge = document.querySelector(".header-badge");
+const workspaceBadgeTitle = document.querySelector("#workspace-badge-title");
+const workspaceBadgeSubtitle = document.querySelector("#workspace-badge-subtitle");
 const storageKey = "aisosa-budget-tracker-v1";
 const budgetStorageKey = "aisosa-budget-limits-v1";
+const businessStorageKey = "aisosa-budget-business-v1";
 const categories = {
   income: ["Salary", "Freelance", "Business", "Benefits", "Other"],
   expense: ["Housing", "Food", "Transport", "Utilities", "Health", "Personal", "Entertainment", "Other"]
+};
+const businessCategories = {
+  income: ["Sales", "Services", "Client payments", "Interest", "Other"],
+  expense: ["Advertising", "Equipment", "Materials", "Office supplies", "Rent", "Software", "Travel", "Utilities", "Other"]
 };
 const naira = new Intl.NumberFormat("en-NG", {
   style: "currency",
@@ -40,9 +73,9 @@ function localMonthKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
-function loadSavedEntries() {
+function loadSavedEntries(key = storageKey, categoryOptions = categories) {
   try {
-    const stored = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    const stored = JSON.parse(localStorage.getItem(key) || "{}");
     if (!stored || typeof stored !== "object" || Array.isArray(stored)) return {};
     return Object.fromEntries(Object.entries(stored).map(([month, items]) => [
       month,
@@ -56,7 +89,7 @@ function loadSavedEntries() {
         description: item.description,
         amount: Number(item.amount),
         type: item.type,
-        category: categories[item.type].includes(item.category) ? item.category : "Other"
+        category: categoryOptions[item.type].includes(item.category) ? item.category : "Other"
       })) : []
     ]));
   } catch {
@@ -78,10 +111,15 @@ function loadSavedBudgets() {
 
 const savedEntries = loadSavedEntries();
 const savedBudgets = loadSavedBudgets();
+const savedBusinessEntries = loadSavedEntries(businessStorageKey, businessCategories);
 let selectedMonth = localMonthKey();
 
 function entriesForMonth() {
   return savedEntries[selectedMonth] || [];
+}
+
+function businessEntriesForMonth() {
+  return savedBusinessEntries[selectedMonth] || [];
 }
 
 function saveEntries() {
@@ -91,6 +129,23 @@ function saveEntries() {
     return true;
   } catch {
     storageNote.textContent = "Could not save in this browser. Check your browser storage settings.";
+    return false;
+  }
+}
+
+function saveBusinessEntries() {
+  try {
+    localStorage.setItem(businessStorageKey, JSON.stringify(savedBusinessEntries));
+    businessStorageIcon.textContent = "✓";
+    businessStorageIcon.classList.remove("storage-error");
+    businessStorageStatus.classList.remove("storage-error");
+    businessStorageStatus.textContent = "Saved on this device";
+    return true;
+  } catch {
+    businessStorageIcon.textContent = "!";
+    businessStorageIcon.classList.add("storage-error");
+    businessStorageStatus.classList.add("storage-error");
+    businessStorageStatus.textContent = "Could not save. Check this browser’s storage settings.";
     return false;
   }
 }
@@ -109,6 +164,22 @@ function updateTotals() {
   balanceTotal.textContent = naira.format(income - expenses);
   savingsTotal.textContent = naira.format(Math.max(0, income - expenses));
   updateBudgetPlan(expenses);
+}
+
+function updateBusinessTotals() {
+  const entries = businessEntriesForMonth();
+  const income = entries
+    .filter((entry) => entry.type === "income")
+    .reduce((total, entry) => total + Number(entry.amount), 0);
+  const expenses = entries
+    .filter((entry) => entry.type === "expense")
+    .reduce((total, entry) => total + Number(entry.amount), 0);
+  const net = income - expenses;
+
+  businessIncomeTotal.textContent = naira.format(income);
+  businessExpenseTotal.textContent = naira.format(expenses);
+  businessBalanceTotal.textContent = naira.format(net);
+  businessProfitTotal.textContent = naira.format(net);
 }
 
 function updateBudgetPlan(expenses) {
@@ -207,11 +278,93 @@ function showEntries() {
   });
 }
 
+function updateBusinessCategoryFilter(entries) {
+  const selectedCategory = businessCategoryFilter.value;
+  const usedCategories = [...new Set(entries.map((entry) => entry.category))].sort();
+  businessCategoryFilter.replaceChildren(new Option("All categories", "all"));
+  usedCategories.forEach((category) => businessCategoryFilter.add(new Option(category, category)));
+  businessCategoryFilter.value = usedCategories.includes(selectedCategory) ? selectedCategory : "all";
+}
+
+function showBusinessEntries() {
+  const entries = businessEntriesForMonth();
+  updateBusinessCategoryFilter(entries);
+  const query = businessSearchInput.value.trim().toLocaleLowerCase();
+  const visibleEntries = entries.filter((entry) => {
+    const matchesText = !query || `${entry.description} ${entry.category}`.toLocaleLowerCase().includes(query);
+    const matchesType = businessTypeFilter.value === "all" || entry.type === businessTypeFilter.value;
+    const matchesCategory = businessCategoryFilter.value === "all" || entry.category === businessCategoryFilter.value;
+    return matchesText && matchesType && matchesCategory;
+  });
+  businessEntryList.replaceChildren();
+
+  if (entries.length === 0) {
+    const emptyMessage = document.createElement("li");
+    emptyMessage.className = "empty-message";
+    emptyMessage.textContent = "Business income and expenses will appear here.";
+    businessEntryList.append(emptyMessage);
+    businessFilterStatus.textContent = "";
+    return;
+  }
+
+  businessFilterStatus.textContent = `Showing ${visibleEntries.length} of ${entries.length} items`;
+  if (visibleEntries.length === 0) {
+    const emptyMessage = document.createElement("li");
+    emptyMessage.className = "empty-message";
+    emptyMessage.textContent = "No business items match your search or filters.";
+    businessEntryList.append(emptyMessage);
+    return;
+  }
+
+  [...visibleEntries].reverse().forEach((entry) => {
+    const item = document.createElement("li");
+    const description = document.createElement("span");
+    const meta = document.createElement("span");
+    const actions = document.createElement("span");
+    const amount = document.createElement("strong");
+    const deleteButton = document.createElement("button");
+
+    description.className = "entry-description";
+    description.textContent = entry.description;
+    meta.className = "entry-meta";
+    meta.textContent = `${entry.type} · ${entry.category}`;
+    description.append(meta);
+
+    actions.className = "entry-actions";
+    amount.textContent = `${entry.type === "income" ? "+" : "−"}${naira.format(Number(entry.amount))}`;
+    amount.className = entry.type === "income" ? "income-amount" : "expense-amount";
+    deleteButton.className = "delete-button";
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", `Delete business ${entry.description}`);
+    deleteButton.addEventListener("click", () => {
+      const previousEntries = businessEntriesForMonth();
+      savedBusinessEntries[selectedMonth] = previousEntries.filter((saved) => saved.id !== entry.id);
+      if (!saveBusinessEntries()) {
+        savedBusinessEntries[selectedMonth] = previousEntries;
+        showBusinessEntries();
+        return;
+      }
+      renderMonth();
+    });
+
+    actions.append(amount, deleteButton);
+    item.append(description, actions);
+    businessEntryList.append(item);
+  });
+}
+
+function renderBusinessWorkspace() {
+  showBusinessEntries();
+  updateBusinessTotals();
+}
+
 function renderMonth() {
   const [year, month] = selectedMonth.split("-").map(Number);
   monthLabel.textContent = monthFormatter.format(new Date(year, month - 1, 1));
   showEntries();
   updateTotals();
+  renderBusinessWorkspace();
 }
 
 function moveMonth(offset) {
@@ -223,6 +376,33 @@ function moveMonth(offset) {
 
 function updateTransactionCategories() {
   categoryInput.replaceChildren(...categories[typeInput.value].map((category) => new Option(category, category)));
+}
+
+function updateBusinessTransactionCategories() {
+  businessCategoryInput.replaceChildren(...businessCategories[businessTypeInput.value].map((category) => new Option(category, category)));
+}
+
+function setWorkspace(workspace) {
+  const isBusiness = workspace === "business";
+  personalWorkspace.hidden = isBusiness;
+  businessWorkspace.hidden = !isBusiness;
+  personalNav.hidden = isBusiness;
+  businessNav.hidden = !isBusiness;
+  workspaceNavLabel.textContent = isBusiness ? "BUSINESS FINANCE" : "YOUR MONEY";
+  workspaceEyebrow.textContent = isBusiness ? "BUSINESS FINANCE / OVERVIEW" : "PERSONAL FINANCE / OVERVIEW";
+  workspaceHeadingPrefix.textContent = isBusiness ? "Your business," : "Your money,";
+  workspaceIntro.textContent = isBusiness
+    ? "A clear view of your business income, expenses, and monthly profit."
+    : "A clearer view of your monthly income, spending, and budget.";
+  workspaceBadgeTitle.textContent = isBusiness ? "Business Finance" : "Personal Finance";
+  workspaceBadgeSubtitle.textContent = "Monthly overview";
+  workspaceBadge.setAttribute("aria-label", `${isBusiness ? "Business" : "Personal"} finance workspace`);
+  document.title = `BudgetPro — ${isBusiness ? "Business" : "Personal"} Finance`;
+  workspaceButtons.forEach((button) => {
+    const isActive = button.dataset.workspace === workspace;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
 }
 
 function saveBudgetLimit(event) {
@@ -292,6 +472,43 @@ typeFilter.addEventListener("change", showEntries);
 categoryFilter.addEventListener("change", showEntries);
 budgetGoalForm.addEventListener("submit", saveBudgetLimit);
 exportButton.addEventListener("click", exportMonth);
+workspaceButtons.forEach((button) => {
+  button.addEventListener("click", () => setWorkspace(button.dataset.workspace));
+});
+businessTypeInput.addEventListener("change", updateBusinessTransactionCategories);
+businessSearchInput.addEventListener("input", showBusinessEntries);
+businessTypeFilter.addEventListener("change", showBusinessEntries);
+businessCategoryFilter.addEventListener("change", showBusinessEntries);
+
+businessForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const description = businessDescriptionInput.value.trim();
+  const amount = Number(businessAmountInput.value);
+  const type = businessTypeInput.value;
+  const category = businessCategoryInput.value;
+
+  if (!description || !Number.isSafeInteger(amount) || amount <= 0 || !businessCategories[type]?.includes(category)) return;
+
+  if (!savedBusinessEntries[selectedMonth]) savedBusinessEntries[selectedMonth] = [];
+  savedBusinessEntries[selectedMonth].push({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+    description,
+    amount,
+    type,
+    category
+  });
+
+  if (!saveBusinessEntries()) {
+    savedBusinessEntries[selectedMonth].pop();
+    if (savedBusinessEntries[selectedMonth].length === 0) delete savedBusinessEntries[selectedMonth];
+    return;
+  }
+
+  businessForm.reset();
+  updateBusinessTransactionCategories();
+  renderMonth();
+  businessDescriptionInput.focus();
+});
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -319,4 +536,6 @@ form.addEventListener("submit", (event) => {
 });
 
 updateTransactionCategories();
+updateBusinessTransactionCategories();
+setWorkspace("personal");
 renderMonth();
