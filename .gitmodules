@@ -1,0 +1,3 @@
+[submodule "business-idea-checker"]
+	path = business-idea-checker
+	url = https://github.com/oshodinaisosa2-jpg/business-idea-checker.git
