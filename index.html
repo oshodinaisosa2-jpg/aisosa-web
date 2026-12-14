@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f7f2">
-  <meta name="description" content="The portfolio of Aisosa: a curious creator learning to build thoughtful, useful things for the web.">
-  <title>Aisosa — Portfolio</title>
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Aisosa's portfolio: practical web development projects and hands-on cloud engineering learning.">
+  <title>Aisosa — Web Development &amp; Cloud Engineering</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,45 +18,62 @@
     <nav aria-label="Main navigation">
       <a href="#about">About</a>
       <a href="#projects">Projects</a>
+      <a href="#deploy">Cloud</a>
       <a href="#contact">Contact</a>
-      <a class="nav-contact" href="mailto:oshodinaisosa2@gmail.com">Email me <span aria-hidden="true">↗</span></a>
+      <a class="nav-contact" href="mailto:oshodinaisosa2@gmail.com">Let’s talk <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main id="main-content">
     <section class="hero" id="home">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="status-dot"></span> HELLO, I’M</p>
-        <h1>AISOSA<span>.</span></h1>
-        <p class="intro">I’m a curious creator learning to build thoughtful, useful things for the web.</p>
-        <a class="button" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
-        <div class="hero-note">Currently learning <strong>web development, Data analysis &amp; Financial analysis</strong></div>
+        <p class="eyebrow"><span class="status-dot"></span> WEB DEVELOPMENT <span class="eyebrow-divider">/</span> CLOUD ENGINEERING</p>
+        <h1>Building for<br>the <span>web</span>.<br>Learning the <span>cloud</span>.</h1>
+        <p class="intro">I’m Aisosa. I learn by building useful web projects and exploring how cloud services help deliver them.</p>
+        <div class="hero-actions">
+          <a class="button" href="#projects">Explore projects <span aria-hidden="true">↗</span></a>
+          <a class="button button-secondary" href="#deploy">See the workflow <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-note"><span class="note-mark" aria-hidden="true">✳</span> Currently focused on <strong>Web Development &amp; Cloud Engineering</strong></div>
       </div>
 
-      <div class="hero-art" aria-label="Decorative preview of a web design workspace">
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="preview-window">
-          <div class="window-bar"><span></span><span></span><span></span><div class="address-bar">aisosa.dev</div></div>
-          <div class="preview-body">
-            <div class="preview-label">A SMALL SPACE ON THE WEB</div>
-            <div class="preview-title">Ideas made<br><em>useful.</em></div>
-            <div class="preview-line"></div>
-            <div class="preview-bottom"><span>Thoughtful work, always learning.</span><b>↗</b></div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-grid"></div>
+        <div class="hero-glow"></div>
+        <div class="terminal-window">
+          <div class="terminal-bar">
+            <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
+            <span class="terminal-file">portfolio-deploy.yml</span>
+            <span class="terminal-state"><i></i> workflow</span>
+          </div>
+          <div class="terminal-body">
+            <p><span class="line-number">01</span><span class="code-muted">on:</span> push to <b>main</b></p>
+            <p><span class="line-number">02</span><span class="code-muted">jobs:</span> deploy</p>
+            <p><span class="line-number">03</span><span class="code-blue">GitHub Actions</span> runs the workflow</p>
+            <div class="terminal-rule"></div>
+            <div class="terminal-flow">
+              <span><i class="flow-icon flow-repo">⌘</i><b>Code</b></span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span><i class="flow-icon flow-actions">✓</i><b>Actions</b></span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span><i class="flow-icon flow-s3">▤</i><b>S3</b></span>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <span><i class="flow-icon flow-cdn">◉</i><b>CloudFront</b></span>
+            </div>
+            <div class="terminal-footer"><span><i></i> Deployment flow from the repository</span><span>01 / 04</span></div>
           </div>
         </div>
-        <div class="art-stamp"><span>DESIGN</span><span>&amp;</span><span>DEVELOP</span></div>
-        <div class="art-spark" aria-hidden="true">✳</div>
+        <div class="hero-float-card"><span class="float-icon">&lt;/&gt;</span><span><b>Build with purpose</b><small>One project at a time</small></span><span class="float-check">↗</span></div>
       </div>
-      <a class="scroll-cue" href="#about"><span></span> SCROLL TO EXPLORE</a>
+      <a class="scroll-cue" href="#about"><span></span> SCROLL TO EXPLORE <span class="scroll-arrow" aria-hidden="true">↓</span></a>
     </section>
 
     <section class="fx-section" aria-labelledby="fx-title">
       <div class="fx-heading">
         <div>
-          <p class="eyebrow"><span class="fx-live-dot" aria-hidden="true"></span> DAILY CURRENCY WATCH</p>
+          <p class="eyebrow"><span class="fx-live-dot" aria-hidden="true"></span> A LIVE DATA PROJECT</p>
           <h2 id="fx-title">The world, in naira.</h2>
-          <p class="fx-intro">A quick look at what major currencies are worth in Nigerian naira.</p>
+          <p class="fx-intro">Reference exchange rates for major currencies, refreshed from a public API.</p>
         </div>
         <div class="fx-clock">
           <span class="clock-icon" aria-hidden="true">◷</span>
@@ -74,14 +91,14 @@
     </section>
 
     <section class="section about" id="about">
-      <div class="section-heading"><p class="eyebrow">MY STORY</p><span class="section-index">01 / ABOUT</span></div>
+      <div class="section-heading"><p class="eyebrow">A LITTLE ABOUT ME</p><span class="section-index">01 / ABOUT</span></div>
       <div class="about-grid">
-        <h2>Curious by nature.<br><em>Always learning.</em></h2>
+        <h2>Curious by nature.<br><em>Building as I learn.</em></h2>
         <div>
-          <p class="body-copy">My journey is shaped by curiosity and a love of learning. I’m building my skills in web development while exploring other fields that interest me, including data analysis and financial analysis.</p>
-          <p class="body-copy">I enjoy discovering how things work, finding meaning in information, and turning new ideas into practical skills. This portfolio is a place to share what I’m learning and the projects I create along the way.</p>
-          <div class="skills">
-            <span>Web development</span><span>Data analysis</span><span>Financial analysis</span><span>Always learning</span>
+          <p class="body-copy">I’m developing my web skills by making practical projects—from a budget tracker to a live currency display. I’m also learning how code moves from a repository through a cloud deployment workflow.</p>
+          <p class="body-copy">This portfolio is my workspace on the web: a place to share what I’ve built, explain what I’m learning, and keep improving one project at a time.</p>
+          <div class="skills" aria-label="Tools used in current projects">
+            <span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub Actions</span><span>AWS S3</span><span>CloudFront</span><span>Supabase</span>
           </div>
         </div>
       </div>
@@ -89,7 +106,7 @@
 
     <section class="section projects" id="projects">
       <div class="section-heading"><p class="eyebrow">SELECTED WORK</p><span class="section-index">02 / PROJECTS</span></div>
-      <div class="projects-heading"><h2>Things I’ve made</h2><p>A few steps along the way.</p></div>
+      <div class="projects-heading"><h2>Projects with purpose.</h2><p>Real work. Always learning.</p></div>
       <div class="project-filters" role="group" aria-label="Filter projects" hidden>
         <button class="project-filter is-active" type="button" data-filter="all" aria-pressed="true">All projects</button>
         <button class="project-filter" type="button" data-filter="web" aria-pressed="false">Web</button>
@@ -99,15 +116,15 @@
       <div class="project-grid" id="project-grid">
         <article class="project-card project-featured" data-category="web">
           <div class="card-art first-art"><span class="art-number">01</span><div class="mini-browser"><div class="mini-top"><i></i><i></i><i></i></div><div class="mini-content"><b>hello, world<span>.</span></b><div class="mini-underline"></div><small>my first page on the internet</small></div></div><span class="art-caption">A FIRST STEP</span></div>
-          <div class="card-info"><div><p class="card-kicker">HTML &amp; CSS</p><h3>My first website</h3><p>A little corner of the internet I built while learning HTML and CSS.</p><div class="project-details"><p class="details-label">HOW I BUILT IT</p><ul><li>problem i want to put something of my own on the internet</li><li>Used CSS to style the page and practice layout.</li><li>Learned by taking an idea from a blank file to a live page.</li></ul></div></div><span class="card-arrow" aria-hidden="true">↗</span></div>
+          <div class="card-info"><div><p class="card-kicker">HTML · CSS</p><h3>My first website</h3><p>A first step into building and styling a page for the web.</p><div class="project-details"><p class="details-label">WHAT I PRACTISED</p><ul><li>Turning a simple idea into a page of my own.</li><li>Using CSS to explore layout and visual design.</li><li>Learning by building from a blank file.</li></ul></div></div><span class="card-arrow" aria-hidden="true">↗</span></div>
         </article>
         <article class="project-card" data-category="finance">
           <div class="card-art budget-art"><span class="art-number">02</span><div class="budget-ui"><div class="ui-label">TOTAL BALANCE</div><div class="ui-total">$2,480<span>.00</span></div><div class="ui-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ui-legend"><span>INCOME</span><span>EXPENSES</span></div></div><span class="art-caption">MONEY, MADE CLEAR</span></div>
-          <div class="card-info"><div><p class="card-kicker">PERSONAL FINANCE</p><h3>Budget Tracker</h3><p>A web app I built to track income and expenses.</p><a class="project-link" href="budget-tracker/budget-tracker.html">View live project <span aria-hidden="true">↗</span></a><div class="project-details"><p class="details-label">HOW I BUILT IT</p><ul><li>Combined HTML, CSS, and JavaScript.</li><li>Added income, expense, and monthly tracking.</li><li>Saves entries in the browser on this device.</li></ul></div></div><span class="card-arrow" aria-hidden="true">↗</span></div>
+          <div class="card-info"><div><p class="card-kicker">HTML · CSS · JAVASCRIPT</p><h3>Budget Tracker</h3><p>A browser-based tool for organizing monthly income and expenses.</p><a class="project-link" href="budget-tracker/budget-tracker.html">Explore the project <span aria-hidden="true">↗</span></a><div class="project-details"><p class="details-label">FEATURES</p><ul><li>Monthly income, expenses, and budget limits.</li><li>Search, category filters, and CSV export.</li><li>Entries save locally in the current browser.</li></ul></div></div><span class="card-arrow" aria-hidden="true">↗</span></div>
         </article>
         <article class="project-card" data-category="web">
           <div class="card-art crypto-art"><span class="art-number">03</span><div class="crypto-ui"><div class="coin-mark">₿</div><div><small>CRYPTO WALLET</small><b>Secure by design.</b></div><span class="shield">✓</span></div><span class="art-caption">A MODERN WALLET EXPERIENCE</span></div>
-          <div class="card-info"><div><p class="card-kicker">WEB APPLICATION</p><h3>CryptoVault</h3><p>A modern wallet interface with user registration and authentication.</p><a class="project-link" href="cryptovault/index.html">View live project <span aria-hidden="true">↗</span></a><div class="project-details"><p class="details-label">HOW I BUILT IT</p><ul><li>Built the interface with HTML, CSS, and JavaScript.</li><li>Connected Supabase for sign-in and shared demo activity.</li><li>Buy, sell, and send actions use demo funds only.</li></ul></div></div><span class="card-arrow" aria-hidden="true">↗</span></div>
+          <div class="card-info"><div><p class="card-kicker">JAVASCRIPT · SUPABASE</p><h3>CryptoVault</h3><p>A wallet experience combining sign-in, simulated activity, and an optional read-only Coinbase connection.</p><a class="project-link" href="cryptovault/index.html">Explore the project <span aria-hidden="true">↗</span></a><div class="project-details"><p class="details-label">FEATURES</p><ul><li>Supabase authentication and application data.</li><li>Buy, sell, and send actions use demo funds only.</li><li>Coinbase integration is read-only; it does not place trades or transfer funds.</li></ul></div></div><span class="card-arrow" aria-hidden="true">↗</span></div>
         </article>
         <article class="project-card" data-category="finance">
           <div class="card-art naira-project-art">
@@ -121,18 +138,18 @@
             </div>
             <span class="art-caption">CURRENCY, MADE CLEAR</span>
           </div>
-          <div class="card-info"><div><p class="card-kicker">FINANCIAL DATA</p><h3>The World in Naira</h3><p>A live currency watch showing major exchange rates in Nigerian naira, with no conversion form needed.</p><a class="project-link" href="#fx-title">View live rates <span aria-hidden="true">↗</span></a><div class="project-details"><p class="details-label">HOW I BUILT IT</p><ul><li>Built the responsive rate display with HTML, CSS, and JavaScript.</li><li>Loads USD, GBP, EUR, CAD, AUD, and JPY reference rates.</li><li>Shows the provider's update time and refresh countdown.</li></ul></div></div><span class="card-arrow" aria-hidden="true">↗</span></div>
+          <div class="card-info"><div><p class="card-kicker">JAVASCRIPT · PUBLIC API</p><h3>The World in Naira</h3><p>A live currency watch showing selected exchange rates in Nigerian naira.</p><a class="project-link" href="#fx-title">View the live data <span aria-hidden="true">↗</span></a><div class="project-details"><p class="details-label">FEATURES</p><ul><li>Loads USD, GBP, EUR, CAD, AUD, and JPY reference rates.</li><li>Formats values for Nigerian naira.</li><li>Shows provider update time, countdown, and an unavailable state.</li></ul></div></div><span class="card-arrow" aria-hidden="true">↗</span></div>
         </article>
       </div>
     </section>
     <section class="section deployment" id="deploy" aria-labelledby="deploy-title">
       <div class="section-heading">
-        <p class="eyebrow">BEHIND THE SCENES</p>
-        <span class="section-index">03 / DEPLOYMENT</span>
+        <p class="eyebrow">FROM CODE TO CLOUD</p>
+        <span class="section-index">03 / CLOUD WORKFLOW</span>
       </div>
       <div class="deployment-heading">
-        <h2 id="deploy-title">How it's deployed</h2>
-        <p>One push starts the deployment flow: GitHub Actions syncs the site to Amazon S3, CloudFront refreshes its cache, and supporting services keep the apps running.</p>
+        <h2 id="deploy-title">Following the code to the cloud.</h2>
+        <p>The repository’s GitHub Actions workflow is configured to run on pushes to <code>main</code>, sync site files to Amazon S3, and request a CloudFront cache refresh.</p>
       </div>
       <ul class="deployment-list" aria-label="Cloud deployment steps">
         <li>
@@ -148,7 +165,7 @@
               <text x="145" y="99" fill="#73866f" font-family="Arial,sans-serif" font-size="7" letter-spacing="1">HTML · CSS · JS</text>
             </svg>
           </div>
-          <div class="deployment-copy"><strong>Write the code</strong><span>I build the site in VS Code with HTML, CSS and JavaScript, then track changes with Git.</span></div>
+          <div class="deployment-copy"><strong>Build the project</strong><span>HTML, CSS, and JavaScript make up the portfolio and its interactive projects.</span></div>
         </li>
         <li>
           <div class="deployment-visual actions-visual" aria-hidden="true">
@@ -163,7 +180,7 @@
               <text x="120" y="27" fill="#788b73" font-family="Arial,sans-serif" font-size="8" letter-spacing="1">ON PUSH · MAIN</text>
             </svg>
           </div>
-          <div class="deployment-copy"><strong>GitHub Actions</strong><span>When I push to <code>main</code>, an automated workflow starts the site deployment.</span></div>
+          <div class="deployment-copy"><strong>GitHub Actions</strong><span>A workflow in the repository starts when changes are pushed to <code>main</code>.</span></div>
         </li>
         <li>
           <div class="deployment-visual storage-visual" aria-hidden="true">
@@ -177,7 +194,7 @@
               <circle cx="174" cy="41" r="7" fill="#f5d6b7"/><path d="M171 41h6m-3-3v6" stroke="#ae7138" stroke-linecap="round" stroke-width="1.5"/>
             </svg>
           </div>
-          <div class="deployment-copy"><strong>Amazon S3 hosting</strong><span>GitHub Actions uploads the static site files to an Amazon S3 bucket. GitHub Pages also publishes the portfolio.</span></div>
+          <div class="deployment-copy"><strong>Amazon S3</strong><span>The workflow syncs the repository’s site files to the configured S3 bucket.</span></div>
         </li>
         <li>
           <div class="deployment-visual delivery-visual" aria-hidden="true">
@@ -189,7 +206,7 @@
               <text x="91" y="127" fill="#788b73" font-family="Arial,sans-serif" font-size="8" letter-spacing="1">EDGE DELIVERY</text>
             </svg>
           </div>
-          <div class="deployment-copy"><strong>CloudFront delivery</strong><span>CloudFront serves the site and clears its cache after each upload, so updates reach visitors.</span></div>
+          <div class="deployment-copy"><strong>CloudFront</strong><span>After the upload, the workflow requests an invalidation for the configured distribution.</span></div>
         </li>
         <li>
           <div class="deployment-visual backend-visual" aria-hidden="true">
@@ -202,7 +219,7 @@
               <circle cx="91" cy="42" r="3" fill="#87a982"/><circle cx="105" cy="42" r="3" fill="#87a982"/>
             </svg>
           </div>
-          <div class="deployment-copy"><strong>Supabase backend</strong><span>CryptoVault uses Supabase for secure sign-in and application data, separate from static site hosting.</span></div>
+          <div class="deployment-copy"><strong>Supabase backend</strong><span>CryptoVault uses Supabase authentication and application data alongside the static portfolio.</span></div>
         </li>
         <li>
           <div class="deployment-visual monitor-visual" aria-hidden="true">
@@ -216,7 +233,7 @@
               <path d="M100 113v8m40-8v8m-52 3h64" stroke="#b8c5b5" stroke-linecap="round" stroke-width="3"/>
             </svg>
           </div>
-          <div class="deployment-copy"><strong>Lambda monitoring</strong><span>A scheduled AWS Lambda checks the live site every five minutes and records results. <a href="status.html">View live status</a>.</span></div>
+          <div class="deployment-copy"><strong>Service monitoring</strong><span>The status page displays checks from its monitoring endpoint. <a href="status.html">View the status page</a>.</span></div>
         </li>
       </ul>
     </section>
