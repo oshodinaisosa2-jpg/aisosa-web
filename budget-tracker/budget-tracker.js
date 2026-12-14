@@ -7,6 +7,7 @@ const entryList = document.querySelector("#entry-list");
 const incomeTotal = document.querySelector("#income-total");
 const expenseTotal = document.querySelector("#expense-total");
 const balanceTotal = document.querySelector("#balance-total");
+const savingsTotal = document.querySelector("#savings-total");
 const monthLabel = document.querySelector("#month-label");
 const storageNote = document.querySelector(".storage-note");
 const searchInput = document.querySelector("#entry-search");
@@ -106,6 +107,7 @@ function updateTotals() {
   incomeTotal.textContent = naira.format(income);
   expenseTotal.textContent = naira.format(expenses);
   balanceTotal.textContent = naira.format(income - expenses);
+  savingsTotal.textContent = naira.format(Math.max(0, income - expenses));
   updateBudgetPlan(expenses);
 }
 
