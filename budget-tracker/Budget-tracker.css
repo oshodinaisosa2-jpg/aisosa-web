@@ -25,6 +25,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   min-width: 320px;
   scroll-behavior: smooth;
@@ -181,18 +185,7 @@ a {
 
 .business-link {
   width: 100%;
-  cursor: not-allowed;
-  opacity: .73;
-}
-
-.coming-soon {
-  margin-left: auto;
-  padding: 4px 6px;
-  border: 1px solid #40516a;
-  border-radius: 5px;
-  color: #94a5bc;
-  font-size: .51rem;
-  white-space: nowrap;
+  cursor: pointer;
 }
 
 .sidebar-divider {
@@ -313,7 +306,7 @@ a {
   letter-spacing: -.07em;
 }
 
-.dashboard-header h1 span {
+.dashboard-header h1 #workspace-heading-highlight {
   color: var(--blue-700);
 }
 
@@ -518,6 +511,11 @@ a {
   color: var(--green-700);
 }
 
+.profit-card {
+  border-color: #d9eee4;
+  background: linear-gradient(145deg, #fff, #f1faf5);
+}
+
 .budget-plan {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, .75fr);
@@ -718,16 +716,19 @@ input::placeholder {
   line-height: 1.6;
 }
 
-#budget-form {
+#budget-form,
+#business-form {
   display: grid;
   gap: 8px;
 }
 
-#budget-form label {
+#budget-form label,
+#business-form label {
   margin-top: 3px;
 }
 
-#budget-form .submit-button {
+#budget-form .submit-button,
+#business-form .submit-button {
   width: 100%;
   justify-content: space-between;
   margin-top: 6px;
@@ -781,9 +782,13 @@ input::placeholder {
   font-size: .59rem;
 }
 
-.storage-note span {
+.storage-note > span:first-child {
   color: var(--green-700);
   font-weight: 700;
+}
+
+.storage-note .storage-error {
+  color: #bd5b4f;
 }
 
 .entry-filters {
@@ -811,14 +816,16 @@ input::placeholder {
   font-size: .59rem;
 }
 
-#entry-list {
+#entry-list,
+#business-entry-list {
   min-height: 180px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#entry-list li {
+#entry-list li,
+#business-entry-list li {
   min-width: 0;
   display: flex;
   align-items: center;
@@ -1003,10 +1010,6 @@ footer b {
     font-size: .66rem;
   }
 
-  .coming-soon {
-    font-size: .48rem;
-  }
-
   .primary-nav a {
     min-height: 36px;
     gap: 6px;
@@ -1074,10 +1077,6 @@ footer b {
     justify-content: flex-start;
     min-height: 39px;
     font-size: .65rem;
-  }
-
-  .coming-soon {
-    margin-left: auto;
   }
 
   .primary-nav {
@@ -1157,7 +1156,8 @@ footer b {
     gap: 13px;
   }
 
-  #entry-list {
+  #entry-list,
+  #business-entry-list {
     min-height: 110px;
   }
 }
@@ -1250,7 +1250,8 @@ footer b {
     grid-column: 1 / -1;
   }
 
-  #entry-list li {
+  #entry-list li,
+  #business-entry-list li {
     gap: 7px;
     padding: 11px 1px;
   }
